@@ -39,8 +39,8 @@ uint8_t USART1_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART2_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART3_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART4_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART5_RX_BUF[USART5_QUEUE_BUF_LEN] = {0};
-uint8_t USART6_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
+uint8_t USART5_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
+uint8_t USART6_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 
 /* 发送缓冲 */
 // 空气质量传感器MS-VOC-V4
@@ -259,7 +259,7 @@ void USART5_IRQHandler(void)
           QueueSend(g_queueId_uart5, USART5_RX_BUF, USART5_RX_CNT + 1);
         //   SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT + 1);
           USART5_RX_CNT = 0;
-        } else if (USART5_RX_CNT >= USART5_QUEUE_BUF_LEN - 1) {
+        } else if (USART5_RX_CNT >= AT_QUEUE_BUF_LEN - 1) {
           USART5_RX_CNT = 0; // 环形缓冲区
         } else {
           USART5_RX_CNT++;
@@ -279,34 +279,27 @@ void USART5_IRQHandler(void)
  */
 void UART6_IRQHandler(void)
 {
-    uint32_t recv_len = 0;
-
-    if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
+    if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_RBNE) != RESET)         /* UART接收中断 */
     {
-        /* 清除空闲中断标志位 */
-        (void)USART_STAT0(UART6);
-        (void)USART_DATA(UART6);
-
-        /* 停止DMA接收 */
-        dma_channel_disable(DMA0, DMA_CH3);
-
-        /* 计算接收到的数据长度 */
-        recv_len = DEFAULT_QUEUE_BUF_LEN - dma_transfer_number_get(DMA0, DMA_CH3);
-
-        if (recv_len > 0 && recv_len <= DEFAULT_QUEUE_BUF_LEN)
-        {
-            /* 发送数据到队列 */
-            QueueSend(g_queueId_uart6, USART6_RX_BUF, recv_len);
-            // SEGGER_RTT_printf_hex(USART6_RX_BUF, recv_len);
+        USART6_RX_BUF[USART6_RX_CNT] = usart_data_receive(UART6);
+        // SEGGER_RTT_printf(0, "RBNE USART6_RX_BUF[%d] = %c\n", USART6_RX_CNT, USART6_RX_BUF[USART6_RX_CNT]);
+        if (USART6_RX_CNT > 1 && USART6_RX_BUF[USART6_RX_CNT - 1] == '\r' && USART6_RX_BUF[USART6_RX_CNT] == '\n') {
+          // 拆分AT响应数据 ,包含'\r\n'
+          QueueSend(g_queueId_uart6, USART6_RX_BUF, USART6_RX_CNT + 1);
+        //   SEGGER_RTT_printf_hex(USART6_RX_BUF, USART6_RX_CNT + 1);
+          USART6_RX_CNT = 0;
+        } else if (USART6_RX_CNT >= AT_QUEUE_BUF_LEN - 1) {
+          USART6_RX_CNT = 0; // 环形缓冲区
+        } else {
+          USART6_RX_CNT++;
         }
-
-        /* 清除DMA传输完成标志 */
-        dma_flag_clear(DMA0, DMA_CH3, DMA_FLAG_FTF);
-
-        /* 重新设置DMA传输数量并启动DMA */
-        dma_transfer_number_config(DMA0, DMA_CH3, DEFAULT_QUEUE_BUF_LEN);
-        dma_channel_enable(DMA0, DMA_CH3);
     }
+    else if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
+    {
+      USART6_RX_CNT = 0; /* 标记帧接收完成 */
+      (void)USART_STAT0(UART6);
+      (void)USART_DATA(UART6);   
+    } 
 }
 /**
  * @brief       串口0初始化函数,空气质量传感器MS-VOC-V4
@@ -740,34 +733,12 @@ void Usart5Hwi(void){
   usart_interrupt_enable(USART5, USART_INT_IDLE);
 }
 void Usart6Hwi(void){
-  dma_single_data_parameter_struct dma_init_struct;
-
-  /* 初始化DMA结构体 */
-  dma_single_data_para_struct_init(&dma_init_struct);
-
-  /* 配置DMA0 CH3用于UART6 RX */
-  dma_deinit(DMA0, DMA_CH3);
-  dma_init_struct.direction = DMA_PERIPH_TO_MEMORY;
-  dma_init_struct.memory0_addr = (uint32_t)USART6_RX_BUF;
-  dma_init_struct.memory_inc = DMA_MEMORY_INCREASE_ENABLE;
-  dma_init_struct.periph_memory_width = DMA_PERIPH_WIDTH_8BIT;
-  dma_init_struct.number = DEFAULT_QUEUE_BUF_LEN;
-  dma_init_struct.periph_addr = (uint32_t)&USART_DATA(UART6);
-  dma_init_struct.periph_inc = DMA_PERIPH_INCREASE_DISABLE;
-  dma_init_struct.priority = DMA_PRIORITY_ULTRA_HIGH;
-  dma_single_data_mode_init(DMA0, DMA_CH3, &dma_init_struct);
-
-  /* 配置DMA模式 */
-  dma_circulation_disable(DMA0, DMA_CH3);
-  dma_channel_subperipheral_select(DMA0, DMA_CH3, DMA_SUBPERI5);
-
-  /* 配置NVIC和中断处理 */
   nvic_irq_enable(UART6_IRQn, 0, 0);
+  usart_flag_clear(UART6, USART_INT_RBNE);
+  usart_flag_clear(UART6, USART_INT_IDLE);
   LOS_HwiCreate((UART6_IRQn + 16), 0, 0, UART6_IRQHandler, NULL);
-  usart_interrupt_enable(UART6, USART_INT_IDLE);  /* 使能空闲中断 */
-
-  /* 使能DMA通道 */
-  dma_channel_enable(DMA0, DMA_CH3);
+  usart_interrupt_enable(UART6, USART_INT_RBNE);
+  usart_interrupt_enable(UART6, USART_INT_IDLE);
 }
 void Usart0Req(void)
 {
