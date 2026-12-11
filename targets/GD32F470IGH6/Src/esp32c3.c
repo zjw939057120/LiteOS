@@ -46,7 +46,6 @@
 bool is_hmi_request = true;
 
 BLESensorData g_ble_sensor_data = {0};
-char cmd_buf[DEFAULT_QUEUE_BUF_LEN] = {0};
 
 /* 内部函数：实际发送数据到ESP32C3 (USART5) */
 static void SendATRequest(const uint8_t *data, uint32_t len)
@@ -275,11 +274,13 @@ bool parseVersionCommand(char* cmd, uint16_t* screen_version, uint16_t* system_v
 }
 
 void SendSensorToESPC3(void) {
+  char cmd_buf[DEFAULT_QUEUE_BUF_LEN] = {0};
   snprintf(cmd_buf, DEFAULT_QUEUE_BUF_LEN, "AT+SENSOR=%d,%d,%d,%d,%d,%d,%d,%d,%d\r\n", g_sensor.CO2, g_sensor.CH2O, g_sensor.TVOC, g_sensor.PM25, g_sensor.PM100, g_sensor.TEMP, g_sensor.RH, g_sensor.PM10, g_sensor.TYPE);
   SendATRequest((uint8_t*)cmd_buf, strlen(cmd_buf));
 }
 
 void SendVersionToESPC3(void) {
+  char cmd_buf[DEFAULT_QUEUE_BUF_LEN] = {0};
   //版本类型0屏幕1系统2网络
   snprintf(cmd_buf, DEFAULT_QUEUE_BUF_LEN, "AT+VERSION=1,%d\r\n", FW_VERSION);
   SendATRequest((uint8_t*)cmd_buf, strlen(cmd_buf));

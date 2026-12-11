@@ -35,7 +35,7 @@ Sensor g_sensor = {0};
 
 void DecodeSensorDataTVOC(const uint8_t *array, Sensor *sensor) {
   // TVOC(ug/m3) = Data[8]*256+Data[9]
-  sensor->TVOC = (swap_uint16_array(array + 8);
+  sensor->TVOC = swap_uint16_array(array + 8);
   // 传感器类型
   sensor->TYPE |= TVOC_Sensor;
 }

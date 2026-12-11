@@ -29,15 +29,11 @@
 #include "dog.h"
 #include "gd32f4xx_fwdgt.h"
 
-/* FWDGT configuration: prescaler DIV256, reload value 4095
- * Timeout ≈ (256 * 4096) / 40kHz ≈ 26.2 seconds */
-#define FWDGT_RELOAD_VALUE 4095
-#define FWDGT_PRESCALER_DIV FWDGT_PSC_DIV256
-
 void FwdgtInit(void)
 {
     fwdgt_write_enable();
-    fwdgt_config(FWDGT_RELOAD_VALUE, FWDGT_PRESCALER_DIV);
+    /* confiure FWDGT counter clock: 2500 * 128 / 32000 = 10s */
+    fwdgt_config(2500, FWDGT_PSC_DIV128);
     fwdgt_counter_reload();
     fwdgt_enable();
 }

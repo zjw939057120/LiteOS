@@ -38,7 +38,7 @@ uint8_t USART0_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART1_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART2_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART3_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART4_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
+uint8_t USART4_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 uint8_t USART5_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 uint8_t USART6_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 
@@ -129,7 +129,7 @@ uint16_t Crc_Cal(uint8_t *Data_Buff,uint16_t Data_Length)
 }
 
 /**
- * @brief       串口0中断服务函数
+ * @brief       串口0中断服务函数,空气质量传感器MS-VOC-V4
  * @param       无
  * @retval      无
  */
@@ -152,7 +152,7 @@ void USART0_IRQHandler(void)
     } 
 }
 /**
- * @brief       串口1中断服务函数
+ * @brief       串口1中断服务函数,甲醛传感器SC11-CH2O
  * @param       无
  * @retval      无
  */
@@ -175,7 +175,7 @@ void USART1_IRQHandler(void)
     } 
 }
 /**
- * @brief       串口2中断服务函数
+ * @brief       串口2中断服务函数,红外二氧化碳传感器CM1106S
  * @param       无
  * @retval      无
  */
@@ -198,7 +198,7 @@ void USART2_IRQHandler(void)
     } 
 }
 /**
- * @brief       串口3中断服务函数
+ * @brief       串口3中断服务函数,激光粉尘传感器PM2012SE
  * @param       无
  * @retval      无
  */
@@ -221,7 +221,7 @@ void UART3_IRQHandler(void)
     } 
 }
 /**
- * @brief       串口4中断服务函数
+ * @brief       串口4中断服务函数,RS485串口通讯
  * @param       无
  * @retval      无
  */
@@ -231,7 +231,7 @@ void UART4_IRQHandler(void)
     {
         USART4_RX_BUF[USART4_RX_CNT] = usart_data_receive(UART4);
         // SEGGER_RTT_printf(0, "RBNE UART4_RX_BUF[%d] = 0x%02X\n", USART4_RX_CNT, USART4_RX_BUF[USART4_RX_CNT]);
-        USART4_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART4_RX_CNT = 0 : USART4_RX_CNT++;
+        USART4_RX_CNT >= AT_QUEUE_BUF_LEN ? USART4_RX_CNT = 0 : USART4_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(UART4, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
@@ -244,7 +244,7 @@ void UART4_IRQHandler(void)
     } 
 }
 /**
- * @brief       串口5中断服务函数
+ * @brief       串口5中断服务函数,esp32c3串口通讯
  * @param       无
  * @retval      无
  */
@@ -253,27 +253,21 @@ void USART5_IRQHandler(void)
     if (usart_interrupt_flag_get(USART5, USART_INT_FLAG_RBNE) != RESET)         /* UART接收中断 */
     {
         USART5_RX_BUF[USART5_RX_CNT] = usart_data_receive(USART5);
-        // SEGGER_RTT_printf(0, "RBNE USART5_RX_BUF[%d] = %c\n", USART5_RX_CNT, USART5_RX_BUF[USART5_RX_CNT]);
-        if (USART5_RX_CNT > 1 && USART5_RX_BUF[USART5_RX_CNT - 1] == '\r' && USART5_RX_BUF[USART5_RX_CNT] == '\n') {
-          // 拆分AT响应数据 ,包含'\r\n'
-          QueueSend(g_queueId_uart5, USART5_RX_BUF, USART5_RX_CNT + 1);
-        //   SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT + 1);
-          USART5_RX_CNT = 0;
-        } else if (USART5_RX_CNT >= AT_QUEUE_BUF_LEN - 1) {
-          USART5_RX_CNT = 0; // 环形缓冲区
-        } else {
-          USART5_RX_CNT++;
-        }
+        // SEGGER_RTT_printf(0, "RBNE USART5_RX_BUF[%d] = 0x%02X\n", USART5_RX_CNT, USART5_RX_BUF[USART5_RX_CNT]);
+        USART5_RX_CNT >= AT_QUEUE_BUF_LEN ? USART5_RX_CNT = 0 : USART5_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(USART5, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-      USART5_RX_CNT = 0; /* 标记帧接收完成 */
-      (void)USART_STAT0(USART5);
-      (void)USART_DATA(USART5);   
+         QueueSend(g_queueId_uart5,USART5_RX_BUF, USART5_RX_CNT);
+        // SEGGER_RTT_printf(0, "IDLE USART5_RX_CNT %d\n",USART5_RX_CNT);
+        // SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT);
+        USART5_RX_CNT = 0;                                                          /* 标记帧接收完成 */    
+        (void)USART_STAT0(USART5); 
+        (void)USART_DATA(USART5);   
     } 
 }
 /**
- * @brief       串口6中断服务函数 (DMA+空闲中断模式)
+ * @brief       串口6中断服务函数,屏幕MCU串口通讯 
  * @param       无
  * @retval      无
  */
@@ -282,23 +276,17 @@ void UART6_IRQHandler(void)
     if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_RBNE) != RESET)         /* UART接收中断 */
     {
         USART6_RX_BUF[USART6_RX_CNT] = usart_data_receive(UART6);
-        // SEGGER_RTT_printf(0, "RBNE USART6_RX_BUF[%d] = %c\n", USART6_RX_CNT, USART6_RX_BUF[USART6_RX_CNT]);
-        if (USART6_RX_CNT > 1 && USART6_RX_BUF[USART6_RX_CNT - 1] == '\r' && USART6_RX_BUF[USART6_RX_CNT] == '\n') {
-          // 拆分AT响应数据 ,包含'\r\n'
-          QueueSend(g_queueId_uart6, USART6_RX_BUF, USART6_RX_CNT + 1);
-        //   SEGGER_RTT_printf_hex(USART6_RX_BUF, USART6_RX_CNT + 1);
-          USART6_RX_CNT = 0;
-        } else if (USART6_RX_CNT >= AT_QUEUE_BUF_LEN - 1) {
-          USART6_RX_CNT = 0; // 环形缓冲区
-        } else {
-          USART6_RX_CNT++;
-        }
+        // SEGGER_RTT_printf(0, "RBNE UART6_RX_BUF[%d] = 0x%02X\n", USART6_RX_CNT, USART6_RX_BUF[USART6_RX_CNT]);
+        USART6_RX_CNT >= AT_QUEUE_BUF_LEN ? USART6_RX_CNT = 0 : USART6_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-      USART6_RX_CNT = 0; /* 标记帧接收完成 */
-      (void)USART_STAT0(UART6);
-      (void)USART_DATA(UART6);   
+         QueueSend(g_queueId_uart6,USART6_RX_BUF, USART6_RX_CNT);
+        // SEGGER_RTT_printf(0, "IDLE USART6_RX_CNT %d\n",USART6_RX_CNT);
+        // SEGGER_RTT_printf_hex(USART6_RX_BUF, USART6_RX_CNT);
+        USART6_RX_CNT = 0;                                                          /* 标记帧接收完成 */    
+        (void)USART_STAT0(UART6); 
+        (void)USART_DATA(UART6);   
     } 
 }
 /**
@@ -333,18 +321,10 @@ void usart0_init(uint32_t bound)
     usart_word_length_set(USART0, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(USART0, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(USART0, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(USART0, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(USART0, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */
-	// usart_interrupt_enable(USART0, USART_INT_IDLE);       /* 使能空闲线中断 */
-    // /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(USART0_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart0Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(USART0);
-    usart_flag_clear(USART0, USART_FLAG_RBNE);
     usart_enable(USART0);	                                /* 使能串口 */
+
+    Usart0Hwi();
 }
 /**
  * @brief       串口1初始化函数,甲醛传感器SC11-CH2O
@@ -378,18 +358,10 @@ void usart1_init(uint32_t bound)
     usart_word_length_set(USART1, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(USART1, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(USART1, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(USART1, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(USART1, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */ 
-	// usart_interrupt_enable(USART1, USART_INT_IDLE);       /* 使能空闲线中断 */
-    /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(USART1_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart1Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(USART1);
-    usart_flag_clear(USART1, USART_FLAG_RBNE);
     usart_enable(USART1);	                                /* 使能串口 */
+
+    Usart1Hwi();
 }
 /**
  * @brief       串口2初始化函数,红外二氧化碳传感器CM1106
@@ -423,18 +395,10 @@ void usart2_init(uint32_t bound)
     usart_word_length_set(USART2, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(USART2, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(USART2, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(USART2, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(USART2, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */ 
-	// usart_interrupt_enable(USART2, USART_INT_IDLE);       /* 使能空闲线中断 */	
-    // /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(USART2_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart2Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(USART2);
-    usart_flag_clear(USART2, USART_FLAG_RBNE);
     usart_enable(USART2);	                                /* 使能串口 */
+
+    Usart2Hwi();
 }
 /**
  * @brief       串口3初始化函数,激光粉尘传感器PM2012SE
@@ -468,18 +432,10 @@ void usart3_init(uint32_t bound)
     usart_word_length_set(UART3, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(UART3, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(UART3, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(UART3, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(UART3, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */
-	// usart_interrupt_enable(UART3, USART_INT_IDLE);       /* 使能空闲线中断 */    
-    // /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(UART3_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart3Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(UART3);
-    usart_flag_clear(UART3, USART_FLAG_RBNE);
     usart_enable(UART3);	                                /* 使能串口 */
+
+    Usart3Hwi();
 }
 /**
  * @brief       串口4初始化函数,RS485串口通讯
@@ -490,7 +446,7 @@ void usart4_init(uint32_t bound)
 {
     /* IO 及 时钟配置 */
     rcu_periph_clock_enable(RCU_GPIOD);     /* 使能GPIOD时钟 */
-	rcu_periph_clock_enable(RCU_GPIOC);     /* 使能GPIOC时钟 */
+    rcu_periph_clock_enable(RCU_GPIOC);     /* 使能GPIOC时钟 */
     rcu_periph_clock_enable(RCU_UART4);    /* 使能串口时钟 */
 
     /* 设置UART4_Tx的复用功能选择 */
@@ -514,18 +470,10 @@ void usart4_init(uint32_t bound)
     usart_word_length_set(UART4, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(UART4, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(UART4, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(UART4, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(UART4, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */ 
-	// usart_interrupt_enable(UART4, USART_INT_IDLE);       /* 使能空闲线中断 */	
-    // /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(UART4_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart4Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(UART4);
-    usart_flag_clear(UART4, USART_FLAG_RBNE);
     usart_enable(UART4);	                                /* 使能串口 */
+
+    Usart4Hwi();
 }
 /**
  * @brief       串口5初始化函数,esp32c3串口通讯
@@ -535,7 +483,7 @@ void usart4_init(uint32_t bound)
 void usart5_init(uint32_t bound)
 {
     /* IO 及 时钟配置 */
-	rcu_periph_clock_enable(RCU_GPIOC);     /* 使能GPIOC时钟 */
+    rcu_periph_clock_enable(RCU_GPIOC);     /* 使能GPIOC时钟 */
     rcu_periph_clock_enable(RCU_USART5);    /* 使能串口时钟 */
 
     /* 设置USART5_Tx的复用功能选择 */
@@ -559,21 +507,13 @@ void usart5_init(uint32_t bound)
     usart_word_length_set(USART5, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(USART5, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(USART5, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(USART5, USART_RECEIVE_ENABLE);   /* 使能接收 */
-    // usart_interrupt_enable(USART5, USART_INT_RBNE);       /* 使能接收缓冲区非空中断 */ 
-	// usart_interrupt_enable(USART5, USART_INT_IDLE);       /* 使能空闲线中断 */	
-    // /* 配置NVIC，并设置中断优先级 */
-    // nvic_irq_enable(USART5_IRQn, 3, 3);                   /* 抢占优先级3，子优先级3 */
-    Usart5Hwi();
-#endif
-    /* 清除接收缓冲区残留数据 */
-    (void)usart_data_receive(USART5);
-    usart_flag_clear(USART5, USART_FLAG_RBNE);
     usart_enable(USART5);	                                /* 使能串口 */
+
+    Usart5Hwi();
 }
 /**
- * @brief       串口6初始化函数,屏幕MCU串口通讯 (DMA+空闲中断模式)
+ * @brief       串口6初始化函数,屏幕MCU串口通讯
  * @param       bound: 波特率, 根据自己需要设置波特率值
  * @retval      无
  */
@@ -582,7 +522,6 @@ void usart6_init(uint32_t bound)
     /* IO 及 时钟配置 */
     rcu_periph_clock_enable(RCU_GPIOF);     /* 使能GPIOF时钟 */
     rcu_periph_clock_enable(RCU_UART6);     /* 使能串口时钟 */
-    rcu_periph_clock_enable(RCU_DMA0);      /* 使能DMA0时钟 */
 
     /* 设置UART6_Tx的复用功能选择 */
     gpio_af_set(GPIOF, GPIO_AF_8, GPIO_PIN_7);
@@ -605,17 +544,11 @@ void usart6_init(uint32_t bound)
     usart_word_length_set(UART6, USART_WL_8BIT);         /* 字长为8位数据格式 */
     usart_parity_config(UART6, USART_PM_NONE);           /* 无奇偶校验位 */
     usart_transmit_config(UART6, USART_TRANSMIT_ENABLE); /* 使能发送 */
-#if USART_EN_RX  /* 如果使能了接收 */
     usart_receive_config(UART6, USART_RECEIVE_ENABLE);   /* 使能接收 */
     usart_dma_receive_config(UART6, USART_DENR_ENABLE);  /* 使能UART6 DMA接收 */
-#endif
-
     usart_enable(UART6);	                                /* 使能串口 */
 
-#if USART_EN_RX  /* 如果使能了接收 */
-    /* 配置DMA和中断 */
     Usart6Hwi();
-#endif
 }
 
 void usart4_reconfig(uint32_t bound, uint32_t dataBits, uint32_t stopBits, uint32_t parity){

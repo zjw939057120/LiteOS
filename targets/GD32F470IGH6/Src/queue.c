@@ -49,8 +49,8 @@ void QueueInit(void)
   LOS_QueueCreate("uart3", DEFAULT_QUEUE_SIZE, &g_queueId_uart3, 0,
                   DEFAULT_QUEUE_BUF_LEN);
   LOS_QueueCreate("uart4", DEFAULT_QUEUE_SIZE, &g_queueId_uart4, 0,
-                  DEFAULT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart5", USART5_QUEUE_SIZE, &g_queueId_uart5, 0,
+                  AT_QUEUE_BUF_LEN);
+  LOS_QueueCreate("uart5", DEFAULT_QUEUE_SIZE, &g_queueId_uart5, 0,
                   AT_QUEUE_BUF_LEN);
   LOS_QueueCreate("uart6", DEFAULT_QUEUE_SIZE, &g_queueId_uart6, 0,
                   AT_QUEUE_BUF_LEN);

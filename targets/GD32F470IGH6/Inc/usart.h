@@ -39,8 +39,6 @@ extern "C" {
 #endif /* __cplusplus */
 #endif /* __cplusplus */
 
-#define USART_EN_RX 1 /* 使能（1）/禁止（0）串口0接收 */
-
 //CRC16-MODBUS校验函数
 uint16_t Crc_Cal(uint8_t * Data_Buff,uint16_t Data_Length);
 
