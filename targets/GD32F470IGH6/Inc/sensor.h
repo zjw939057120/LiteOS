@@ -41,8 +41,8 @@ extern "C" {
 #endif /* __cplusplus */
 #endif /* __cplusplus */
 
-// 系统版本XYZ
-#define FW_VERSION 100
+// 系统版本X.Y.Z
+#define FW_VERSION 101
 
 //传感器类型
 #define CO2_Sensor   0x01
