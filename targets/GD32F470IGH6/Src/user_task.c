@@ -204,11 +204,11 @@ UINT32 RecvUsart3TaskEntry(VOID) {
 
 UINT32 RecvUsart4TaskEntry(VOID) {
   UINT32 index = 0;
-  UINT8 buff[AT_QUEUE_BUF_LEN];
+  UINT8 buff[MODBUS_QUEUE_BUF_LEN];
   UINT32 recvLen = 0;
   UINT32 ret = 0;
   while (1) {
-    recvLen = AT_QUEUE_BUF_LEN;
+    recvLen = MODBUS_QUEUE_BUF_LEN;
     ret = QueueRecv(g_queueId_uart4, buff, &recvLen);
     if (ret != 0) {
       LOS_TaskDelay(TASK_DELAY);
@@ -290,133 +290,139 @@ UINT32 RecvUsart6TaskEntry(VOID) {
 }
 
 UINT32 SensorTaskCreate(VOID) {
-  INT32 ret;
   TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
-  }
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)SensorTaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "SensorTask";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_UartTaskId, &uartTask);
+  INT32 ret = LOS_TaskCreate(&g_UartTaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "SensorTaskCreate TaskCreate failed!\n");
+  }
+  return ret;
 }
 
 UINT32 RecvUsart0Create(VOID) {
-  INT32 ret;
   TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
 
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
-  }
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart0TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart0Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart0TaskId, &uartTask);
-}
-UINT32 RecvUsart1Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart0TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart0TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart1Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart1TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart1Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart1TaskId, &uartTask);
-}
-UINT32 RecvUsart2Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart1TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart1TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart2Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart2TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart2Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart2TaskId, &uartTask);
-}
-UINT32 RecvUsart3Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart2TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart2TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart3Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart3TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart3Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart3TaskId, &uartTask);
-}
-UINT32 RecvUsart4Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart3TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart3TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart4Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart4TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart4Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart4TaskId, &uartTask);
-}
-UINT32 RecvUsart5Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart4TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart4TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart5Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart5TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart5Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart5TaskId, &uartTask);
-}
-UINT32 RecvUsart6Create(VOID) {
-  INT32 ret;
-  TSK_INIT_PARAM_S uartTask;
-
-  ret = memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0,
-                 sizeof(TSK_INIT_PARAM_S));
-  if (ret != EOK) {
-    return ret;
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart5TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart5TaskCreate TaskCreate failed!\n");
   }
+  return ret;
+}
+
+UINT32 RecvUsart6Create(VOID) {
+  TSK_INIT_PARAM_S uartTask;
+  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
+  
   uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart6TaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart6Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
   uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  return LOS_TaskCreate(&g_RecvUsart6TaskId, &uartTask);
+  INT32 ret = LOS_TaskCreate(&g_RecvUsart6TaskId, &uartTask);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "RecvUsart6TaskCreate TaskCreate failed!\n");
+  }
+  return ret;
 }
 
 VOID app_init(VOID) {

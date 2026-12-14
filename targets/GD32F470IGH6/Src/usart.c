@@ -38,7 +38,7 @@ uint8_t USART0_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART1_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART2_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
 uint8_t USART3_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART4_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
+uint8_t USART4_RX_BUF[MODBUS_QUEUE_BUF_LEN] = {0};
 uint8_t USART5_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 uint8_t USART6_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 
@@ -143,7 +143,11 @@ void USART0_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(USART0, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart0,USART0_RX_BUF, USART0_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart0,USART0_RX_BUF, USART0_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART0 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART0_RX_CNT %d\n",USART0_RX_CNT);
         // SEGGER_RTT_printf_hex(USART0_RX_BUF, USART0_RX_CNT);
         USART0_RX_CNT = 0;                                                          /* 标记帧接收完成 */
@@ -166,7 +170,11 @@ void USART1_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(USART1, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart1,USART1_RX_BUF, USART1_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart1,USART1_RX_BUF, USART1_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART1 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART1_RX_CNT %d\n",USART1_RX_CNT);
         // SEGGER_RTT_printf_hex(USART1_RX_BUF, USART1_RX_CNT);
         USART1_RX_CNT = 0;                                                          /* 标记帧接收完成 */
@@ -189,7 +197,11 @@ void USART2_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(USART2, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart2,USART2_RX_BUF, USART2_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart2,USART2_RX_BUF, USART2_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART2 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART2_RX_CNT %d\n",USART2_RX_CNT);
         // SEGGER_RTT_printf_hex(USART2_RX_BUF, USART2_RX_CNT);
         USART2_RX_CNT = 0;                                                          /* 标记帧接收完成 */
@@ -212,7 +224,11 @@ void UART3_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(UART3, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart3,USART3_RX_BUF, USART3_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart3,USART3_RX_BUF, USART3_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART3 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART3_RX_CNT %d\n",USART3_RX_CNT);
         // SEGGER_RTT_printf_hex(USART3_RX_BUF, USART3_RX_CNT);
         USART3_RX_CNT = 0;                                                          /* 标记帧接收完成 */
@@ -231,11 +247,15 @@ void UART4_IRQHandler(void)
     {
         USART4_RX_BUF[USART4_RX_CNT] = usart_data_receive(UART4);
         // SEGGER_RTT_printf(0, "RBNE UART4_RX_BUF[%d] = 0x%02X\n", USART4_RX_CNT, USART4_RX_BUF[USART4_RX_CNT]);
-        USART4_RX_CNT >= AT_QUEUE_BUF_LEN ? USART4_RX_CNT = 0 : USART4_RX_CNT++;
+        USART4_RX_CNT >= MODBUS_QUEUE_BUF_LEN ? USART4_RX_CNT = 0 : USART4_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(UART4, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart4,USART4_RX_BUF, USART4_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart4,USART4_RX_BUF, USART4_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART4 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART4_RX_CNT %d\n",USART4_RX_CNT);
         // SEGGER_RTT_printf_hex(USART4_RX_BUF, USART4_RX_CNT);
         USART4_RX_CNT = 0;                                                          /* 标记帧接收完成 */    
@@ -258,7 +278,11 @@ void USART5_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(USART5, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart5,USART5_RX_BUF, USART5_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart5,USART5_RX_BUF, USART5_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART5 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART5_RX_CNT %d\n",USART5_RX_CNT);
         // SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT);
         USART5_RX_CNT = 0;                                                          /* 标记帧接收完成 */    
@@ -281,7 +305,11 @@ void UART6_IRQHandler(void)
     }
     else if (usart_interrupt_flag_get(UART6, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         QueueSend(g_queueId_uart6,USART6_RX_BUF, USART6_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_uart6,USART6_RX_BUF, USART6_RX_CNT);
+         if(ret != LOS_OK)
+         {
+            SEGGER_RTT_printf(0, "UART6 QueueSend failed! 0x%x\n", ret);
+         }
         // SEGGER_RTT_printf(0, "IDLE USART6_RX_CNT %d\n",USART6_RX_CNT);
         // SEGGER_RTT_printf_hex(USART6_RX_BUF, USART6_RX_CNT);
         USART6_RX_CNT = 0;                                                          /* 标记帧接收完成 */    

@@ -40,20 +40,49 @@ UINT32 g_queueId_uart6 = 0;
 
 void QueueInit(void)
 {
-  LOS_QueueCreate("uart0", DEFAULT_QUEUE_SIZE, &g_queueId_uart0, 0,
-                  DEFAULT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart1", DEFAULT_QUEUE_SIZE, &g_queueId_uart1, 0,
-                  DEFAULT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart2", DEFAULT_QUEUE_SIZE, &g_queueId_uart2, 0,
-                  DEFAULT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart3", DEFAULT_QUEUE_SIZE, &g_queueId_uart3, 0,
-                  DEFAULT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart4", DEFAULT_QUEUE_SIZE, &g_queueId_uart4, 0,
-                  AT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart5", DEFAULT_QUEUE_SIZE, &g_queueId_uart5, 0,
-                  AT_QUEUE_BUF_LEN);
-  LOS_QueueCreate("uart6", DEFAULT_QUEUE_SIZE, &g_queueId_uart6, 0,
-                  AT_QUEUE_BUF_LEN);
+  UINT32 ret = LOS_OK;
+  // 空气质量传感器MS-VOC-V4
+  ret = LOS_QueueCreate("uart0", DEFAULT_QUEUE_SIZE, &g_queueId_uart0, 0, DEFAULT_QUEUE_BUF_LEN);
+ if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART0 QueueCreate failed!\n");
+  }
+  // 甲醛传感器SC11-CH2O
+  ret = LOS_QueueCreate("uart1", DEFAULT_QUEUE_SIZE, &g_queueId_uart1, 0, DEFAULT_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART1 QueueCreate failed!\n");
+  }
+  // 红外二氧化碳传感器CM1106S
+  ret = LOS_QueueCreate("uart2", DEFAULT_QUEUE_SIZE, &g_queueId_uart2, 0, DEFAULT_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART2 QueueCreate failed!\n");
+  }
+  // 激光粉尘传感器PM2012S
+  ret = LOS_QueueCreate("uart3", DEFAULT_QUEUE_SIZE, &g_queueId_uart3, 0, DEFAULT_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART3 QueueCreate failed!\n");
+  }
+  // RS485串口通讯
+  ret = LOS_QueueCreate("uart4", DEFAULT_QUEUE_SIZE, &g_queueId_uart4, 0, MODBUS_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART4 QueueCreate failed!\n");
+  }
+  // esp32c3串口通讯
+  ret = LOS_QueueCreate("uart5", DEFAULT_QUEUE_SIZE, &g_queueId_uart5, 0, AT_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART5 QueueCreate failed!\n");
+  }
+  // 屏幕MCU串口通讯
+  ret = LOS_QueueCreate("uart6", DEFAULT_QUEUE_SIZE, &g_queueId_uart6, 0, AT_QUEUE_BUF_LEN);
+  if(ret != LOS_OK)
+  {
+    SEGGER_RTT_printf(0, "UART6 QueueCreate failed!\n");
+  }
 
 }
 
