@@ -30,40 +30,26 @@
 #include "los_queue.h"
 #include "usart.h"
 
-UINT32 g_queueId_uart0 = 0;
-UINT32 g_queueId_uart1 = 0;
-UINT32 g_queueId_uart2 = 0;
-UINT32 g_queueId_uart3 = 0;
+// 空气质量传感器MS-VOC-V4
+// 甲醛传感器SC11-CH2O
+// 红外二氧化碳传感器CM1106S
+// 激光粉尘传感器PM2012S
+UINT32 g_queueId_sensor = 0;
+// RS485串口通讯
 UINT32 g_queueId_uart4 = 0;
+// esp32c3串口通讯
 UINT32 g_queueId_uart5 = 0;
+// 屏幕MCU串口通讯
 UINT32 g_queueId_uart6 = 0;
 
 void QueueInit(void)
 {
   UINT32 ret = LOS_OK;
-  // 空气质量传感器MS-VOC-V4
-  ret = LOS_QueueCreate("uart0", DEFAULT_QUEUE_SIZE, &g_queueId_uart0, 0, DEFAULT_QUEUE_BUF_LEN);
+  // 传感器数据队列
+  ret = LOS_QueueCreate("Sensor", DEFAULT_QUEUE_SIZE, &g_queueId_sensor, 0, DEFAULT_QUEUE_BUF_LEN);
  if(ret != LOS_OK)
   {
-    SEGGER_RTT_printf(0, "UART0 QueueCreate failed!\n");
-  }
-  // 甲醛传感器SC11-CH2O
-  ret = LOS_QueueCreate("uart1", DEFAULT_QUEUE_SIZE, &g_queueId_uart1, 0, DEFAULT_QUEUE_BUF_LEN);
-  if(ret != LOS_OK)
-  {
-    SEGGER_RTT_printf(0, "UART1 QueueCreate failed!\n");
-  }
-  // 红外二氧化碳传感器CM1106S
-  ret = LOS_QueueCreate("uart2", DEFAULT_QUEUE_SIZE, &g_queueId_uart2, 0, DEFAULT_QUEUE_BUF_LEN);
-  if(ret != LOS_OK)
-  {
-    SEGGER_RTT_printf(0, "UART2 QueueCreate failed!\n");
-  }
-  // 激光粉尘传感器PM2012S
-  ret = LOS_QueueCreate("uart3", DEFAULT_QUEUE_SIZE, &g_queueId_uart3, 0, DEFAULT_QUEUE_BUF_LEN);
-  if(ret != LOS_OK)
-  {
-    SEGGER_RTT_printf(0, "UART3 QueueCreate failed!\n");
+    SEGGER_RTT_printf(0, "Sensor QueueCreate failed!\n");
   }
   // RS485串口通讯
   ret = LOS_QueueCreate("uart4", DEFAULT_QUEUE_SIZE, &g_queueId_uart4, 0, MODBUS_QUEUE_BUF_LEN);

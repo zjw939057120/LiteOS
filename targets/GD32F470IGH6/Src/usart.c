@@ -34,10 +34,14 @@
 
 
 /* 接收缓冲, 最大DEFAULT_QUEUE_BUF_LEN个字节. */
-uint8_t USART0_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART1_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART2_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
-uint8_t USART3_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0};
+// 空气质量传感器MS-VOC-V4
+uint8_t USART0_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0x00};//第一个字节为传感器类型
+// 甲醛传感器SC11-CH2O
+uint8_t USART1_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0x01};//第一个字节为传感器类型
+// 红外二氧化碳传感器CM1106S
+uint8_t USART2_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0x02};//第一个字节为传感器类型
+// 激光粉尘传感器PM2012SE
+uint8_t USART3_RX_BUF[DEFAULT_QUEUE_BUF_LEN] = {0x03};//第一个字节为传感器类型
 uint8_t USART4_RX_BUF[MODBUS_QUEUE_BUF_LEN] = {0};
 uint8_t USART5_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
 uint8_t USART6_RX_BUF[AT_QUEUE_BUF_LEN] = {0};
@@ -52,10 +56,10 @@ uint8_t USART2_TX_BUF[] = {0x11, 0x01, 0x01, 0xED};
 // 激光粉尘传感器PM2012SE
 uint8_t USART3_TX_BUF[] = {0x11, 0x02, 0x0B, 0x07, 0xDB};
 
-uint16_t USART0_RX_CNT = 0;			//接收的字节数
-uint16_t USART1_RX_CNT = 0;			//接收的字节数
-uint16_t USART2_RX_CNT = 0;			//接收的字节数
-uint16_t USART3_RX_CNT = 0;			//接收的字节数
+uint16_t USART0_RX_CNT = 1;			//接收的字节数，第一个字节为传感器类型
+uint16_t USART1_RX_CNT = 1;			//接收的字节数，第一个字节为传感器类型
+uint16_t USART2_RX_CNT = 1;			//接收的字节数，第一个字节为传感器类型
+uint16_t USART3_RX_CNT = 1;			//接收的字节数，第一个字节为传感器类型
 uint16_t USART4_RX_CNT = 0;			//接收的字节数
 uint16_t USART5_RX_CNT = 0;			//接收的字节数
 uint16_t USART6_RX_CNT = 0;			//接收的字节数
@@ -139,18 +143,18 @@ void USART0_IRQHandler(void)
     {
         USART0_RX_BUF[USART0_RX_CNT] = usart_data_receive(USART0);
         // SEGGER_RTT_printf(0, "RBNE USART0_RX_BUF[%d] = 0x%02X\n", USART0_RX_CNT, USART0_RX_BUF[USART0_RX_CNT]);
-        USART0_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART0_RX_CNT = 0 : USART0_RX_CNT++;
+        USART0_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART0_RX_CNT = 1 : USART0_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(USART0, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         UINT32 ret =  QueueSend(g_queueId_uart0,USART0_RX_BUF, USART0_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_sensor,USART0_RX_BUF, USART0_RX_CNT);
          if(ret != LOS_OK)
          {
-            SEGGER_RTT_printf(0, "UART0 QueueSend failed! 0x%x\n", ret);
+            SEGGER_RTT_printf(0, "Sensor QueueSend failed! 0x%x\n", ret);
          }
         // SEGGER_RTT_printf(0, "IDLE USART0_RX_CNT %d\n",USART0_RX_CNT);
         // SEGGER_RTT_printf_hex(USART0_RX_BUF, USART0_RX_CNT);
-        USART0_RX_CNT = 0;                                                          /* 标记帧接收完成 */
+        USART0_RX_CNT = 1;                                                          /* 标记帧接收完成 */
         (void)USART_STAT0(USART0); 
         (void)USART_DATA(USART0);   
     } 
@@ -166,18 +170,18 @@ void USART1_IRQHandler(void)
     {
         USART1_RX_BUF[USART1_RX_CNT] = usart_data_receive(USART1);
         // SEGGER_RTT_printf(0, "RBNE USART1_RX_BUF[%d] = 0x%02X\n", USART1_RX_CNT, USART1_RX_BUF[USART1_RX_CNT]);
-        USART1_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART1_RX_CNT = 0 : USART1_RX_CNT++;
+        USART1_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART1_RX_CNT = 1 : USART1_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(USART1, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         UINT32 ret =  QueueSend(g_queueId_uart1,USART1_RX_BUF, USART1_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_sensor,USART1_RX_BUF, USART1_RX_CNT);
          if(ret != LOS_OK)
          {
-            SEGGER_RTT_printf(0, "UART1 QueueSend failed! 0x%x\n", ret);
+            SEGGER_RTT_printf(0, "Sensor QueueSend failed! 0x%x\n", ret);
          }
         // SEGGER_RTT_printf(0, "IDLE USART1_RX_CNT %d\n",USART1_RX_CNT);
         // SEGGER_RTT_printf_hex(USART1_RX_BUF, USART1_RX_CNT);
-        USART1_RX_CNT = 0;                                                          /* 标记帧接收完成 */
+        USART1_RX_CNT = 1;                                                          /* 标记帧接收完成 */
         (void)USART_STAT0(USART1); 
         (void)USART_DATA(USART1);   
     } 
@@ -193,18 +197,18 @@ void USART2_IRQHandler(void)
     {
         USART2_RX_BUF[USART2_RX_CNT] = usart_data_receive(USART2);
         // SEGGER_RTT_printf(0, "RBNE USART2_RX_BUF[%d] = 0x%02X\n", USART2_RX_CNT, USART2_RX_BUF[USART2_RX_CNT]);
-        USART2_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART2_RX_CNT = 0 : USART2_RX_CNT++;
+        USART2_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART2_RX_CNT = 1 : USART2_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(USART2, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         UINT32 ret =  QueueSend(g_queueId_uart2,USART2_RX_BUF, USART2_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_sensor,USART2_RX_BUF, USART2_RX_CNT);
          if(ret != LOS_OK)
          {
-            SEGGER_RTT_printf(0, "UART2 QueueSend failed! 0x%x\n", ret);
+            SEGGER_RTT_printf(0, "Sensor QueueSend failed! 0x%x\n", ret);
          }
         // SEGGER_RTT_printf(0, "IDLE USART2_RX_CNT %d\n",USART2_RX_CNT);
         // SEGGER_RTT_printf_hex(USART2_RX_BUF, USART2_RX_CNT);
-        USART2_RX_CNT = 0;                                                          /* 标记帧接收完成 */
+        USART2_RX_CNT = 1;                                                          /* 标记帧接收完成 */
         (void)USART_STAT0(USART2); 
         (void)USART_DATA(USART2);   
     } 
@@ -220,18 +224,18 @@ void UART3_IRQHandler(void)
     {
         USART3_RX_BUF[USART3_RX_CNT] = usart_data_receive(UART3);
         // SEGGER_RTT_printf(0, "RBNE UART3_RX_BUF[%d] = 0x%02X\n", USART3_RX_CNT, USART3_RX_BUF[USART3_RX_CNT]);
-        USART3_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART3_RX_CNT = 0 : USART3_RX_CNT++;
+        USART3_RX_CNT >= DEFAULT_QUEUE_BUF_LEN ? USART3_RX_CNT = 1 : USART3_RX_CNT++;
     }
     else if (usart_interrupt_flag_get(UART3, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         UINT32 ret =  QueueSend(g_queueId_uart3,USART3_RX_BUF, USART3_RX_CNT);
+         UINT32 ret =  QueueSend(g_queueId_sensor,USART3_RX_BUF, USART3_RX_CNT);
          if(ret != LOS_OK)
          {
-            SEGGER_RTT_printf(0, "UART3 QueueSend failed! 0x%x\n", ret);
+            SEGGER_RTT_printf(0, "Sensor QueueSend failed! 0x%x\n", ret);
          }
         // SEGGER_RTT_printf(0, "IDLE USART3_RX_CNT %d\n",USART3_RX_CNT);
         // SEGGER_RTT_printf_hex(USART3_RX_BUF, USART3_RX_CNT);
-        USART3_RX_CNT = 0;                                                          /* 标记帧接收完成 */
+        USART3_RX_CNT = 1;                                                          /* 标记帧接收完成 */
         (void)USART_STAT0(UART3); 
         (void)USART_DATA(UART3);   
     } 
@@ -274,17 +278,19 @@ void USART5_IRQHandler(void)
     {
         USART5_RX_BUF[USART5_RX_CNT] = usart_data_receive(USART5);
         // SEGGER_RTT_printf(0, "RBNE USART5_RX_BUF[%d] = 0x%02X\n", USART5_RX_CNT, USART5_RX_BUF[USART5_RX_CNT]);
-        USART5_RX_CNT >= AT_QUEUE_BUF_LEN ? USART5_RX_CNT = 0 : USART5_RX_CNT++;
+        if (USART5_RX_CNT > 1 && USART5_RX_BUF[USART5_RX_CNT - 1] == '\r' && USART5_RX_BUF[USART5_RX_CNT] == '\n') {
+          // 拆分AT响应数据 ,包含'\r\n'
+          QueueSend(g_queueId_uart5, USART5_RX_BUF, USART5_RX_CNT + 1);
+        //   SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT + 1);
+          USART5_RX_CNT = 0;
+        } else if (USART5_RX_CNT >= AT_QUEUE_BUF_LEN - 1) {
+          USART5_RX_CNT = 0; // 环形缓冲区
+        } else {
+          USART5_RX_CNT++;
+        }
     }
     else if (usart_interrupt_flag_get(USART5, USART_INT_FLAG_IDLE) != RESET)        /* UART总线空闲中断 */
     {
-         UINT32 ret =  QueueSend(g_queueId_uart5,USART5_RX_BUF, USART5_RX_CNT);
-         if(ret != LOS_OK)
-         {
-            SEGGER_RTT_printf(0, "UART5 QueueSend failed! 0x%x\n", ret);
-         }
-        // SEGGER_RTT_printf(0, "IDLE USART5_RX_CNT %d\n",USART5_RX_CNT);
-        // SEGGER_RTT_printf_hex(USART5_RX_BUF, USART5_RX_CNT);
         USART5_RX_CNT = 0;                                                          /* 标记帧接收完成 */    
         (void)USART_STAT0(USART5); 
         (void)USART_DATA(USART5);   

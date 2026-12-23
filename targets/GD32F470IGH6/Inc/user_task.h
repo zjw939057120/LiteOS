@@ -40,24 +40,6 @@ extern "C" {
 #endif /* __cplusplus */
 
 
-UINT32 SensorTaskEntry(VOID);
-UINT32 RecvUsart0TaskEntry(VOID);
-UINT32 RecvUsart1TaskEntry(VOID);
-UINT32 RecvUsart2TaskEntry(VOID);
-UINT32 RecvUsart3TaskEntry(VOID);
-UINT32 RecvUsart4TaskEntry(VOID);
-UINT32 RecvUsart5TaskEntry(VOID);
-UINT32 RecvUsart6TaskEntry(VOID);
-
-UINT32 SensorTaskCreate(VOID);
-UINT32 RecvUsart0Create(VOID);
-UINT32 RecvUsart1Create(VOID);
-UINT32 RecvUsart2Create(VOID);
-UINT32 RecvUsart3Create(VOID);
-UINT32 RecvUsart4Create(VOID);
-UINT32 RecvUsart5Create(VOID);
-UINT32 RecvUsart6Create(VOID);
-
 VOID app_init(VOID);
 
 #ifdef __cplusplus

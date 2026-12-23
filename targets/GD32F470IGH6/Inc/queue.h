@@ -50,10 +50,7 @@ extern "C" {
 // 默认队列接收延迟时间，单位：毫秒
 #define DEFAULT_QUEUE_REC_DELAY 5
 
-extern UINT32 g_queueId_uart0;
-extern UINT32 g_queueId_uart1;
-extern UINT32 g_queueId_uart2;
-extern UINT32 g_queueId_uart3;
+extern UINT32 g_queueId_sensor;
 extern UINT32 g_queueId_uart4;
 extern UINT32 g_queueId_uart5;
 extern UINT32 g_queueId_uart6;
