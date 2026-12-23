@@ -71,6 +71,15 @@ void Usart6Req(void);
 
 void UsartInit(void);
 
+//设备类型
+#define DEVICE_UART0 0x00//空气质量传感器MS-VOC-V4
+#define DEVICE_UART1  0x01//甲醛传感器SC11-CH2O
+#define DEVICE_UART2  0x02//红外二氧化碳传感器CM1106S
+#define DEVICE_UART3  0x03//激光粉尘传感器PM2012SE
+#define DEVICE_UART4  0x04//RS485串口通讯
+#define DEVICE_UART5  0x05//esp32c3串口通讯
+#define DEVICE_UART6  0x06//屏幕MCU串口通讯
+
 #ifdef __cplusplus
 #if __cplusplus
 }

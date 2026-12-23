@@ -98,26 +98,27 @@ UINT32 RecvSensorTaskEntry(VOID) {
   UINT32 ret = 0;
   while (1) {
     recvLen = DEFAULT_QUEUE_BUF_LEN;
-    ret = QueueRecv(g_queueId_sensor, buff, &recvLen);
+    ret = QueueRecv(g_queueId_uart0_1_2_3, buff, &recvLen);
     // SEGGER_RTT_printf_hex(buff, recvLen);
     if (ret != 0) {
       LOS_TaskDelay(TASK_DELAY);
       continue;
     }
+    // 第一个字节buff[0]为设备类型;
     switch(buff[0]) {
-      case 0x00: {
+      case DEVICE_UART0: {
         DecodeSensorDataTVOC(&buff[1], &g_sensor);
       }
         break;
-      case 0x01:{
+      case DEVICE_UART1:{
         DecodeSensorDataCH2O(&buff[1], &g_sensor);
       }
         break;
-      case 0x02:{
+      case DEVICE_UART2:{
         DecodeSensorDataCO2(&buff[1], &g_sensor);
       }
         break;
-      case 0x03:{
+      case DEVICE_UART3:{
         DecodeSensorDataPM10(&buff[1], &g_sensor);
         DecodeSensorDataPM25(&buff[1], &g_sensor);
         DecodeSensorDataPM100(&buff[1], &g_sensor);
@@ -136,37 +137,6 @@ UINT32 RecvSensorTaskEntry(VOID) {
   return 0;
 }
 
-UINT32 RecvUsart4TaskEntry(VOID) {
-  UINT32 index = 0;
-  UINT8 buff[MODBUS_QUEUE_BUF_LEN];
-  UINT32 recvLen = 0;
-  UINT32 ret = 0;
-  while (1) {
-    recvLen = MODBUS_QUEUE_BUF_LEN;
-    ret = QueueRecv(g_queueId_uart4, buff, &recvLen);
-    if (ret != 0) {
-      LOS_TaskDelay(TASK_DELAY);
-      continue;
-    }
-    // SEGGER_RTT_printf_hex(buff, recvLen);
-    if (recvLen >= 4 && buff[0] == 'A' && buff[1] == 'T' && buff[recvLen - 2] == '\r' && buff[recvLen - 1] == '\n') {
-      // AT 数据
-      buff[recvLen] = '\0';
-      ATRequestHandle(buff, recvLen, false);
-    } else if (recvLen == 8) {
-      // ModbusReq 数据
-      ModbusHandle(buff, recvLen, &g_modbus);
-    }
-    if (index % 60 == 0) {
-      SEGGER_RTT_printf(
-          0,
-          "%s recvLen = %d, ret = %d\n",
-          __func__, recvLen, ret);
-    }
-    index++;
-  }
-  return 0;
-}
 UINT32 RecvUsart5TaskEntry(VOID) {
   UINT32 index = 0;
   UINT8 buff[AT_QUEUE_BUF_LEN];
@@ -191,26 +161,27 @@ UINT32 RecvUsart5TaskEntry(VOID) {
   return 0;
 }
 
-UINT32 RecvUsart6TaskEntry(VOID) {
+UINT32 RecvUsartATTaskEntry(VOID) {
   UINT32 index = 0;
   UINT8 buff[AT_QUEUE_BUF_LEN];
   UINT32 recvLen = 0;
   UINT32 ret = 0;
   while (1) {
     recvLen = AT_QUEUE_BUF_LEN;
-    ret = QueueRecv(g_queueId_uart6, buff, &recvLen);
+    ret = QueueRecv(g_queueId_uart4_6, buff, &recvLen);
     if (ret != 0) {
       LOS_TaskDelay(TASK_DELAY);
       continue;
     }
     // SEGGER_RTT_printf_hex(buff, recvLen);
-    if (recvLen >= 4 && buff[0] == 'A' && buff[1] == 'T' && buff[recvLen - 2] == '\r' && buff[recvLen - 1] == '\n') {
+    // 第一个字节buff[0]为设备类型;
+    if (recvLen >= 5 && buff[1] == 'A' && buff[2] == 'T' && buff[recvLen - 2] == '\r' && buff[recvLen - 1] == '\n') {
       // AT 数据
       buff[recvLen] = '\0';
-      ATRequestHandle(buff, recvLen, true);
-    } else if (recvLen == 8) {
+      ATRequestHandle(&buff[1], recvLen - 1, buff[0] == DEVICE_UART6 ? true : false);
+    } else if (recvLen == 9) {
       // ModbusReq 数据
-      ModbusHandle(buff, recvLen, &g_modbus_hmi);
+      ModbusHandle(&buff[1], recvLen - 1, buff[0] == DEVICE_UART6 ? &g_modbus_hmi : &g_modbus);
     }
     if (index % 60 == 0) {
       SEGGER_RTT_printf(
@@ -257,23 +228,6 @@ UINT32 RecvSensorTaskCreate(VOID) {
   return ret;
 }
 
-UINT32 RecvUsart4Create(VOID) {
-  TSK_INIT_PARAM_S uartTask;
-  memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
-  
-  uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart4TaskEntry;
-  uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
-  uartTask.pcName = "RecvUsart4Task";
-  uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
-  uartTask.uwResved = LOS_TASK_STATUS_DETACHED;
-  INT32 ret = LOS_TaskCreate(&g_RecvUsart4TaskId, &uartTask);
-  if(ret != LOS_OK)
-  {
-    SEGGER_RTT_printf(0, "RecvUsart4TaskCreate TaskCreate failed!\n");
-  }
-  return ret;
-}
-
 UINT32 RecvUsart5Create(VOID) {
   TSK_INIT_PARAM_S uartTask;
   memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
@@ -291,11 +245,11 @@ UINT32 RecvUsart5Create(VOID) {
   return ret;
 }
 
-UINT32 RecvUsart6Create(VOID) {
+UINT32 RecvUsartATCreate(VOID) {
   TSK_INIT_PARAM_S uartTask;
   memset_s(&uartTask, sizeof(TSK_INIT_PARAM_S), 0, sizeof(TSK_INIT_PARAM_S));
   
-  uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsart6TaskEntry;
+  uartTask.pfnTaskEntry = (TSK_ENTRY_FUNC)RecvUsartATTaskEntry;
   uartTask.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
   uartTask.pcName = "RecvUsart6Task";
   uartTask.usTaskPrio = LOSCFG_BASE_CORE_TSK_DEFAULT_PRIO;
@@ -303,7 +257,7 @@ UINT32 RecvUsart6Create(VOID) {
   INT32 ret = LOS_TaskCreate(&g_RecvUsart6TaskId, &uartTask);
   if(ret != LOS_OK)
   {
-    SEGGER_RTT_printf(0, "RecvUsart6TaskCreate TaskCreate failed!\n");
+    SEGGER_RTT_printf(0, "RecvUsartATCreate TaskCreate failed!\n");
   }
   return ret;
 }
@@ -312,8 +266,7 @@ VOID app_init(VOID) {
   QueueInit();
   RecvSensorTaskCreate();
   SensorTaskCreate();
-  RecvUsart4Create();
   RecvUsart5Create();
-  RecvUsart6Create();
+  RecvUsartATCreate();
   SEGGER_RTT_printf(0, "app init!\n");
 }

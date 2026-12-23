@@ -45,15 +45,12 @@ extern "C" {
 #define DEFAULT_QUEUE_BUF_LEN 64
 // AT指令队列缓冲区长度
 #define AT_QUEUE_BUF_LEN 512
-// MODBUS指令队列缓冲区长度
-#define MODBUS_QUEUE_BUF_LEN 8
 // 默认队列接收延迟时间，单位：毫秒
 #define DEFAULT_QUEUE_REC_DELAY 5
 
-extern UINT32 g_queueId_sensor;
-extern UINT32 g_queueId_uart4;
+extern UINT32 g_queueId_uart0_1_2_3;
 extern UINT32 g_queueId_uart5;
-extern UINT32 g_queueId_uart6;
+extern UINT32 g_queueId_uart4_6;
 
 void QueueInit(void);
 UINT32 QueueRecv(UINT32 queueId, VOID *bufferAddr, UINT32 *bufferSize);

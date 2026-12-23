@@ -34,28 +34,21 @@
 // 甲醛传感器SC11-CH2O
 // 红外二氧化碳传感器CM1106S
 // 激光粉尘传感器PM2012S
-UINT32 g_queueId_sensor = 0;
-// RS485串口通讯
-UINT32 g_queueId_uart4 = 0;
+UINT32 g_queueId_uart0_1_2_3 = 0;
 // esp32c3串口通讯
 UINT32 g_queueId_uart5 = 0;
+// RS485串口通讯
 // 屏幕MCU串口通讯
-UINT32 g_queueId_uart6 = 0;
+UINT32 g_queueId_uart4_6 = 0;
 
 void QueueInit(void)
 {
   UINT32 ret = LOS_OK;
   // 传感器数据队列
-  ret = LOS_QueueCreate("Sensor", DEFAULT_QUEUE_SIZE, &g_queueId_sensor, 0, DEFAULT_QUEUE_BUF_LEN);
+  ret = LOS_QueueCreate("Sensor", DEFAULT_QUEUE_SIZE, &g_queueId_uart0_1_2_3, 0, DEFAULT_QUEUE_BUF_LEN);
  if(ret != LOS_OK)
   {
     SEGGER_RTT_printf(0, "Sensor QueueCreate failed!\n");
-  }
-  // RS485串口通讯
-  ret = LOS_QueueCreate("uart4", DEFAULT_QUEUE_SIZE, &g_queueId_uart4, 0, MODBUS_QUEUE_BUF_LEN);
-  if(ret != LOS_OK)
-  {
-    SEGGER_RTT_printf(0, "UART4 QueueCreate failed!\n");
   }
   // esp32c3串口通讯
   ret = LOS_QueueCreate("uart5", DEFAULT_QUEUE_SIZE, &g_queueId_uart5, 0, AT_QUEUE_BUF_LEN);
@@ -63,11 +56,12 @@ void QueueInit(void)
   {
     SEGGER_RTT_printf(0, "UART5 QueueCreate failed!\n");
   }
+  // RS485串口通讯
   // 屏幕MCU串口通讯
-  ret = LOS_QueueCreate("uart6", DEFAULT_QUEUE_SIZE, &g_queueId_uart6, 0, AT_QUEUE_BUF_LEN);
+  ret = LOS_QueueCreate("at", DEFAULT_QUEUE_SIZE, &g_queueId_uart4_6, 0, AT_QUEUE_BUF_LEN);
   if(ret != LOS_OK)
   {
-    SEGGER_RTT_printf(0, "UART6 QueueCreate failed!\n");
+    SEGGER_RTT_printf(0, "AT QueueCreate failed!\n");
   }
 
 }
